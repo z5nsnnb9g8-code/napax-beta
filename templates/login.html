@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>NAPAx</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-body">
+  <main class="phone-frame login-screen refined-login">
+    <section class="brand-center login-brand-card">
+      <img src="/static/img/logo.png" class="login-logo" alt="NAPAx">
+      <h1>NAPAx</h1>
+      <p id="dynamicTagline" class="tagline">نرصد الطريق لننقذ الحياة</p>
+    </section>
+    <form class="login-card refined-card" onsubmit="loginUser(event)">
+      <div class="login-head">
+        <h2>تسجيل الدخول</h2>
+        <span>وصول آمن إلى نظام NAPAx</span>
+      </div>
+      <label>البريد الإلكتروني</label>
+      <input id="email" type="email" placeholder="name@example.com" required>
+      <label>كلمة المرور</label>
+      <input id="password" type="password" placeholder="••••••••" required>
+      <button class="primary-btn" type="submit">دخول</button>
+      <button class="ghost-btn" type="button" onclick="demoLogin()">تشغيل العرض التجريبي</button>
+      <small class="secure-note">نظام تجريبي آمن لعرض التنبؤ المروري والبلاغات الحية.</small>
+    </form>
+  </main>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>NAPAx</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div id="toast" class="toast hidden"></div>
+<div id="modal" class="modal hidden"><div class="modal-card"><button class="x" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<main class="phone-frame app-shell">
+  <header class="topbar">
+    <div class="brand-stack">
+      <img src="/static/img/logo.png" class="app-logo" alt="NAPAx">
+      <h1>NAPAx</h1>
+      <p id="appTagline" class="tagline">نرصد الطريق لننقذ الحياة</p>
+    </div>
+    <button class="icon-btn" onclick="showAmbulanceAlert(true)">🔔</button>
+  </header>
+
+  <section class="city-panel">
+    <label>المدينة الحالية</label>
+    <select id="citySelect" onchange="changeCity(this.value)"></select>
+  </section>
+
+  <section class="tab-page active" id="home">
+    <section class="hero-card">
+      <div>
+        <span class="eyebrow">NAPAx Live Mobility · Beta v1.1</span>
+        <h2>مؤشر الحركة الآن</h2>
+        <p id="homeInsight">تحليل مباشر لحالة الحركة والفعاليات والبلاغات القريبة.</p>
+      </div>
+      <div class="score-ring"><span id="riskScore">--</span><small>مستوى الحركة</small></div>
+    </section>
+
+    <div class="live-strip">
+      <div><b id="flowIndex">--</b><span>مؤشر الحركة</span></div>
+      <div><b id="eventPressure">--</b><span>ضغط الفعاليات</span></div>
+      <div><b id="roadStatus">--</b><span>حالة الطريق</span></div>
+    </div>
+
+    <div id="liveMap" class="map-card live-map">
+      <iframe id="googleMap" class="google-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map-overlay"><span>Google Maps</span><button onclick="openGoogleMaps()">فتح الخريطة</button></div>
+      <div class="road road-a"></div><div class="road road-b"></div><div class="route-line"></div>
+      <div class="map-pin user">موقعي</div><div class="map-pin work">الوجهة</div><div class="map-scan"></div>
+    </div>
+
+    <div class="quick-grid">
+      <button onclick="showAmbulanceAlert(true)">🚑 تنبيه إسعاف</button>
+      <button onclick="runPrediction(true)">🧠 تنبؤ مسبق</button>
+      <button id="networkToggle" class="network-toggle" onclick="toggleSatellite()">🛰️ الأقمار الصناعية <span>5G</span></button>
+      <button onclick="showSOS()">🆘 طوارئ</button>
+    </div>
+
+    <div class="advisory-card">
+      <div class="advisory-icon">🚦</div>
+      <div>
+        <h3>تنبيه الطريق الذكي</h3>
+        <p id="congestionAlert">جاري تحليل حالة الطريق الحالية...</p>
+        <div class="route-suggestion"><b>المسار البديل</b><span id="alternativeRoute">--</span></div>
+        <div class="route-suggestion"><b>التوفير المتوقع</b><span id="homeSavedTime">--</span></div>
+      </div>
+    </div>
+
+    <div class="competition-tools">
+      <button onclick="startDemoScenario()">🎯 وضع العرض</button>
+      <button onclick="downloadSmartReport()">📄 تقرير الحالة</button>
+      <button onclick="showBetaStatus()">✅ جاهزية Beta</button>
+      <button onclick="openBackendCheck()">🧪 فحص السيرفر</button>
+    </div>
+
+    <div class="beta-status-card">
+      <b>حالة النسخة</b>
+      <span id="betaStatusText">جاري فحص اتصال الباك اند...</span>
+    </div>
+  </section>
+
+  <section class="tab-page" id="predict">
+    <h2>التنبؤ بالازدحام</h2>
+    <p class="section-sub">اختاري نقطة البداية والوجهة، ثم حددي الحالة المؤثرة على الطريق.</p>
+    <div class="form-row"><input id="routeFrom" placeholder="من"><input id="routeTo" placeholder="إلى"></div>
+    <div class="select-card">
+      <label>الحالة المرورية</label>
+      <select id="reasonSelect">
+        <option>وقت ذروة</option>
+        <option>فعالية قريبة</option>
+        <option>حادث مروري</option>
+        <option>أعمال صيانة</option>
+        <option>مرور إسعاف</option>
+        <option>ازدحام مفاجئ</option>
+        <option>حالة طارئة</option>
+      </select>
+    </div>
+    <button class="primary-btn" onclick="suggestWorkRoute()">تحليل المسار</button>
+    <div id="predictionResult" class="result-card"></div>
+    <div class="reason-list compact-icons">
+      <button onclick="quickReason('حادث مروري')">🚧<span>حادث</span></button>
+      <button onclick="quickReason('فعالية قريبة')">🎟️<span>فعالية</span></button>
+      <button onclick="quickReason('أعمال صيانة')">🛠️<span>صيانة</span></button>
+      <button onclick="quickReason('مرور إسعاف')">🚑<span>إسعاف</span></button>
+      <button onclick="quickReason('ازدحام مفاجئ')">🚦<span>ازدحام</span></button>
+      <button onclick="quickReason('حالة طارئة')">🆘<span>طارئة</span></button>
+    </div>
+  </section>
+
+  <section class="tab-page" id="emergency">
+    <h2>الطوارئ والبلاغات</h2>
+    <div id="numbers" class="numbers-grid"></div>
+    <div class="report-box">
+      <h3>بلاغ حي للسائقين القريبين</h3>
+      <select id="reportType">
+        <option>حادث مروري</option>
+        <option>أعمال صيانة</option>
+        <option>مرور إسعاف</option>
+        <option>ازدحام مفاجئ</option>
+        <option>حالة طارئة</option>
+      </select>
+      <input id="reportRoad" placeholder="اسم الطريق">
+      <textarea id="reportNote" placeholder="ملاحظة مختصرة"></textarea>
+      <button class="primary-btn" onclick="submitLiveReport()">نشر البلاغ</button>
+    </div>
+    <div class="live-reports"><h3>البلاغات الحية</h3><div id="liveReports"></div></div>
+    <div class="medic-card medic-upgraded">
+      <div class="medic-head">
+        <div><h3>أقرب مسعف</h3><p>يعرض أقرب كادر طبي حسب موقع البلاغ ودرجة الاحتياج.</p></div>
+        <button class="ghost-mini" onclick="loadNearestMedic(true)">تحديث</button>
+      </div>
+      <div id="nearestMedic" class="nearest-medic">جارٍ تحديد أقرب مسعف...</div>
+      <button class="primary-btn" onclick="showJoinMedicForm()">انضم كمسعف</button>
+      <div id="joinMedicForm" class="join-medic-form hidden">
+        <input id="medicName" placeholder="الاسم الكامل">
+        <input id="medicSpec" placeholder="التخصص / الشهادة الطبية">
+        <input id="medicPhone" placeholder="رقم التواصل">
+        <select id="medicCity"></select>
+        <button class="primary-btn" onclick="registerMedic()">إرسال طلب الانضمام</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-page" id="places">
+    <h2>الخدمات القريبة</h2>
+    <p class="section-sub">ابحثي عن أقرب خدمة حسب المدينة الحالية.</p>
+    <div class="search-line"><input id="serviceQuery" placeholder="ابحثي عن خدمة"><button onclick="customServiceSearch()">بحث</button></div>
+    <div id="servicesGrid" class="places-grid"></div>
+    <div id="placesResult" class="result-card"></div>
+  </section>
+
+  <section class="tab-page" id="events">
+    <h2>الفعاليات</h2>
+    <p class="section-sub">فعاليات مرتبطة بالمدينة وتأثيرها المتوقع على الحركة.</p>
+    <div class="official-links">
+      <a target="_blank" href="https://webook.com/en/explore">WeBook</a>
+      <a target="_blank" href="https://www.visitsaudi.com/en/saudi-calendar">Visit Saudi</a>
+      <a target="_blank" href="https://apps.apple.com/sa/app/saudi-events-%D9%81%D8%B9%D8%A7%D9%84%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9/id1481514428">Saudi Events</a>
+    </div>
+    <div id="eventsList" class="event-list"></div>
+  </section>
+
+  <section class="tab-page" id="stats">
+    <h2>الإحصائيات</h2>
+    <div class="kpi-grid">
+      <div><b id="kpiTrips">128</b><span>رحلة محللة</span></div>
+      <div><b id="kpiSaved">21%</b><span>تحسن زمني</span></div>
+      <div><b id="kpiReports">34</b><span>بلاغ حي</span></div>
+      <div><b id="kpiEvents">8</b><span>فعالية مؤثرة</span></div>
+    </div>
+    <div class="chart-card">
+      <div class="bar" style="--h:68%"><span>ذروة</span></div>
+      <div class="bar" style="--h:86%"><span>فعاليات</span></div>
+      <div class="bar" style="--h:54%"><span>حوادث</span></div>
+      <div class="bar" style="--h:43%"><span>صيانة</span></div>
+      <div class="bar" style="--h:62%"><span>إسعاف</span></div>
+    </div>
+    <div class="result-card"><h3>ملخص اليوم</h3><p id="dailySummary">تم تحسين قراءة الحركة عبر دمج بيانات المدينة والفعاليات والبلاغات الحية.</p></div>
+    <div class="result-card ai-model-card"><h3>محرك الذكاء الاصطناعي</h3><p id="aiModelSummary">يعمل النموذج محليًا لتحليل المدينة والوقت والفعاليات والبلاغات.</p><div id="aiFactors" class="ai-factors"></div></div>
+  </section>
+
+  <section class="tab-page" id="profile">
+    <h2>حسابي</h2>
+    <div class="profile-card app-profile">
+      <label class="avatar-wrap"><img id="avatar" src="/static/icons/avatar.svg" class="avatar"><input type="file" hidden accept="image/*" onchange="saveAvatar(event)"><span>تغيير الصورة</span></label>
+      <input id="userName" class="profile-input" placeholder="الاسم الكامل" oninput="saveProfile()">
+      <select id="userCity" class="profile-input" onchange="saveProfile()"></select>
+      <input id="userWork" class="profile-input" placeholder="الوجهة المعتادة" oninput="saveProfile()">
+      <input id="userCar" class="profile-input" placeholder="نوع المركبة" oninput="saveProfile()">
+      <div class="profile-toggles"><label><input type="checkbox" checked> تنبيهات الإسعاف</label><label><input type="checkbox" checked> تنبيهات الفعاليات</label></div>
+      <button class="primary-btn" onclick="saveProfile(); toast('تم حفظ بيانات الحساب')">حفظ البيانات</button>
+      <button class="logout-btn" onclick="logoutUser()">تسجيل خروج</button>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="openTab('home',this)">⌂<span>الرئيسية</span></button>
+    <button onclick="openTab('predict',this)">◇<span>التنبؤ</span></button>
+    <button onclick="openTab('emergency',this)">✚<span>الطوارئ</span></button>
+    <button onclick="openTab('places',this)">⌖<span>الخدمات</span></button>
+    <button onclick="openTab('events',this)">★<span>الفعاليات</span></button>
+    <button onclick="openTab('stats',this)">▥<span>الإحصائيات</span></button>
+    <button onclick="openTab('profile',this)">●<span>حسابي</span></button>
+  </nav>
+</main>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
